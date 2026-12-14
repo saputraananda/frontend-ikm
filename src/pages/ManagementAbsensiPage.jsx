@@ -376,6 +376,9 @@ export default function ManagementAbsensiPage() {
 
     /* ── Computed ────────────────────────────────────────────────────── */
     const hasIn  = !!todayData?.check_in_time;
+    // Pengecualian sementara 14 Des 2026: absen pulang boleh tanpa absen masuk (tanggal kerja WIB, 00:00–03:59 ikut hari sebelumnya)
+    const wibNow = new Date(Date.now() + 7 * 3600 * 1000 - (new Date(Date.now() + 7 * 3600 * 1000).getUTCHours() < 4 ? 86400000 : 0));
+    const canOut = hasIn || ['2026-12-14'].includes(wibNow.toISOString().slice(0, 10));
     const hasOut = !!todayData?.check_out_time;
     const isComplete = hasIn && hasOut;
 
@@ -733,10 +736,10 @@ export default function ManagementAbsensiPage() {
                                         ) : (
                                             <button
                                                 className="w-full h-[34px] rounded-[10px] text-[11.5px] font-bold text-white flex items-center justify-center gap-1.5 transition active:scale-[.96] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                                                style={{ background: hasIn ? '#0EA5E9' : '#CBD5E1' }}
-                                                onClick={() => hasIn && handlePunch('out')}
-                                                disabled={loadingPunch === 'out' || !hasIn}>
-                                                {loadingPunch === 'out' ? 'Simpan…' : !hasIn ? 'Belum Masuk' : 'Absen Keluar'}
+                                                style={{ background: canOut ? '#0EA5E9' : '#CBD5E1' }}
+                                                onClick={() => canOut && handlePunch('out')}
+                                                disabled={loadingPunch === 'out' || !canOut}>
+                                                {loadingPunch === 'out' ? 'Simpan…' : !canOut ? 'Belum Masuk' : 'Absen Keluar'}
                                             </button>
                                         )}
                                     </div>
